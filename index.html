@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#142b27" />
+    <meta
+      name="description"
+      content="Private expense tracking and bank statement screenshot OCR."
+    />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="style.css" />
+    <title>SpendWise — Personal finance</title>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="#overview"
+          ><span class="logo">S</span> SpendWise<span class="brand-sub"
+            >Personal finance</span
+          ></a
+        >
+        <nav>
+          <a href="#overview">◫ &nbsp; Overview</a
+          ><a href="#import">↥ &nbsp; Import statement</a
+          ><a href="#transactions">☰ &nbsp; Transactions</a
+          ><a href="#budget">◎ &nbsp; Budget</a>
+        </nav>
+        <div class="sidefoot">
+          <span class="dot"></span> Private by design<br /><small
+            >Data lives on this device.</small
+          ><button class="outline" id="install">Install app</button
+          ><button class="quiet" id="theme">Switch theme</button>
+        </div>
+      </aside>
+      <main>
+        <header id="overview">
+          <div><h1>Overview</h1></div>
+          <div class="headbuttons">
+            <button class="primary" id="add">+ Add transaction</button>
+          </div>
+        </header>
+        <div class="period">
+          <label for="month">Reporting month</label
+          ><input id="month" type="month" /><button class="quiet" id="allTime">
+            All time</button
+          ><span id="periodLabel"></span>
+        </div>
+        <section class="metrics">
+          <article class="hero">
+            <span>Net cash flow</span><strong id="balance">₹0</strong
+            ><small>Income minus expenses</small>
+          </article>
+          <article>
+            <span>Income</span><strong id="income">₹0</strong
+            ><small class="green">Money in</small>
+          </article>
+          <article>
+            <span>Expenses</span><strong id="expense">₹0</strong
+            ><small class="orange">Money out</small>
+          </article>
+        </section>
+        <div class="split">
+          <section class="panel">
+            <div class="sectionhead">
+              <h2>Where you spend</h2>
+              <span class="muted">By category</span>
+            </div>
+            <div class="chart">
+              <div class="donut" id="donut">
+                <div><small>Spent</small><b id="donutTotal">₹0</b></div>
+              </div>
+              <div id="legend" class="legend"></div>
+            </div>
+          </section>
+          <section class="panel" id="budget">
+            <h2>Monthly budget</h2>
+            <p class="muted">Set a spending limit for the selected month.</p>
+            <form id="budgetForm" class="inline">
+              <label class="sr" for="budgetValue">Budget in rupees</label
+              ><input
+                id="budgetValue"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="₹ 15,000"
+                required
+              /><button class="primary">Save</button>
+            </form>
+            <div class="budgetline">
+              <span id="budgetUsed">No budget set</span><b id="budgetLeft"></b>
+            </div>
+            <progress id="budgetBar" max="100" value="0"></progress>
+            <p id="budgetNote" class="muted"></p>
+          </section>
+        </div>
+        <section class="panel import" id="import">
+          <div class="sectionhead">
+            <div>
+              <h2>Import a statement screenshot</h2>
+              <p class="muted">
+                Extract transactions with on-device OCR. Review every row before
+                saving.
+              </p>
+            </div>
+            <span class="pill">On-device OCR</span>
+          </div>
+          <div class="importgrid">
+            <div>
+              <label class="drop" for="image"
+                ><span class="upload-icon">↥</span
+                ><b>Choose statement image(s)</b
+                ><span>PNG, JPG or WebP · Up to 10 MB each</span
+                ><input
+                  id="image"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  multiple /></label
+              ><button id="scan" class="primary full" disabled>
+                Read screenshot</button
+              ><progress id="ocrBar" max="100" value="0" hidden></progress>
+              <p id="ocrStatus" role="status" class="muted"></p>
+            </div>
+            <div>
+              <label for="rawText">Extracted or pasted text</label
+              ><textarea
+                id="rawText"
+                rows="6"
+                placeholder="12/12/2026 SWIGGY 450.00 DR&#10;13/12/2026 SALARY 15000.00 CR"
+              ></textarea
+              ><button class="secondary full" id="parse">
+                Find transactions</button
+              ><small class="muted"
+                >English screenshots · DD/MM/YYYY · INR</small
+              >
+            </div>
+          </div>
+          <div id="review" hidden>
+            <div class="sectionhead">
+              <h3>Review imported transactions</h3>
+              <span id="reviewCount" class="muted"></span>
+            </div>
+            <p class="notice">
+              Check amounts, dates, debit/credit and category against your
+              statement, especially when balance columns are present. Identical
+              transactions are flagged before saving.
+            </p>
+            <div id="reviewRows"></div>
+            <div class="inline">
+              <button class="primary" id="saveImport">Save selected</button
+              ><button class="secondary" id="cancelImport">Discard</button>
+            </div>
+            <details>
+              <summary>Lines not imported</summary>
+              <pre id="skipped"></pre>
+            </details>
+          </div>
+        </section>
+        <section class="panel" id="transactions">
+          <div class="sectionhead">
+            <div>
+              <h2>Transactions</h2>
+              <p class="muted">Search, filter and manage your activity.</p>
+            </div>
+            <button class="secondary" id="export">Export CSV ↓</button>
+          </div>
+          <div class="filters">
+            <input
+              id="search"
+              placeholder="Search description…"
+              aria-label="Search transactions"
+            /><select id="typeFilter" aria-label="Filter type">
+              <option value="">All types</option>
+              <option value="expense">Expenses</option>
+              <option value="income">Income</option></select
+            ><select id="catFilter" aria-label="Filter category">
+              <option value="">All categories</option>
+            </select>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Transaction</th>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div id="empty" class="empty">
+            No transactions here yet. Add one or import a screenshot.
+          </div>
+        </section>
+        <footer>
+          <span>SpendWise • Abhay Kumar Mishra</span>
+          <div>
+            <button class="quiet" id="backup">Download backup</button
+            ><label class="quiet" for="restore">Restore backup</label
+            ><input type="file" id="restore" accept=".json" hidden /><button
+              class="quiet danger"
+              id="wipe"
+            >
+              Clear local data
+            </button>
+          </div>
+        </footer>
+      </main>
+    </div>
+    <dialog id="editor">
+      <form id="editForm">
+        <div class="sectionhead">
+          <h2 id="editTitle">Add transaction</h2>
+          <button type="button" class="quiet" id="closeEdit" aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <label
+          >Description<input
+            id="desc"
+            required
+            maxlength="180"
+            placeholder="e.g. Swiggy dinner"
+        /></label>
+        <div class="inline">
+          <label>Date<input id="date" type="date" required /></label
+          ><label
+            >Amount (₹)<input
+              id="amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              required
+          /></label>
+        </div>
+        <label
+          >Type<select id="type">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select></label
+        ><label>Category<select id="category"></select></label
+        ><button class="secondary" type="button" id="autoCategory">
+          Suggest category</button
+        ><button class="primary full">Save transaction</button>
+      </form>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script src="vendor/tesseract.min.js"></script>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
