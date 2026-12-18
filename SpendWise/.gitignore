@@ -1,0 +1,3 @@
+spendwise-backup*.json
+spendwise-transactions*.csv
+node_modules/
